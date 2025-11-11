@@ -41,7 +41,7 @@ function Header({ collapsed, onToggleCollapse }) {
               <Link to={isAdmin ? "/admin" : "/"}>
                 <img src={logo} alt="logo" style={{ height: "45px" }} />
                 <span style={{ marginLeft: 8, color: "#002396", fontWeight: 600 }}>
-                  {!collapsed && (isAdmin ? "Admin" : "Hung123")}
+                  {!collapsed && (isAdmin ? "Admin" : "JobIT")}
                 </span>
               </Link>
             </div>
