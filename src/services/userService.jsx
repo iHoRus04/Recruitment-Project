@@ -5,7 +5,7 @@ export const registerUser = async (data)=>{
     return res;
 }
 export const getUser = async ()=>{
-    const res = await get("users");
+    const res = await get("companies");
     return res;
 }
 export const loginUser = async (data)=>{
