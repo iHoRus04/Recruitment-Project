@@ -1,65 +1,27 @@
-import { Button, Form, Input, Select, Card } from "antd";
+import { Button, Form, Input, Select, Upload } from "antd";
 import TextArea from "antd/es/input/TextArea";
-import { UserOutlined, MailOutlined, PhoneOutlined, ProjectOutlined, FileTextOutlined } from "@ant-design/icons";
-import dayjs from "dayjs";
-import { useEffect, useState } from "react";
-import { applyCv, getCV } from "../../services/cvService";
+import { UserOutlined, MailOutlined, PhoneOutlined, FileTextOutlined, UploadOutlined } from "@ant-design/icons";
+import { applyCv } from "../../services/cvService";
 import { useDispatch } from "react-redux";
 import { showNotification } from "../../redux-toolkit/notificationSlice";
 
 function FormApply({ data, id, onClose }) {
   const [form] = Form.useForm();
-  const [cvList, setCvList] = useState([]);
-  const [cv, setCv] = useState({
-    idJob: id,
-    idCompany: data.idCompany,
-    statusRead: false,
-  });
   const dispatch = useDispatch();
-
-  useEffect(() => {
-    const fetchAPI = async () => {
-      try {
-        const res = await getCV();
-        setCvList(res);
-      } catch (err) {
-        dispatch(
-          showNotification({
-            type: "error",
-            message: "Không thể tải danh sách CV",
-          })
-        );
-      }
-    };
-    fetchAPI();
-  }, [dispatch]);
 
   const notifyError = (msg) => {
     dispatch(showNotification({ type: "error", message: msg }));
   };
 
   const onFinish = async (values) => {
-    const checkEmail = cvList.some(
-      (item) => item.email.toLowerCase() === values.email.toLowerCase()
-    );
-    const checkPhone = cvList.some((item) => item.phone === values.phone);
-
-    if (checkEmail && checkPhone) {
-      notifyError("Email và Số điện thoại đã tồn tại");
-      return;
-    }
-    if (checkPhone) {
-      notifyError("Số điện thoại đã tồn tại");
-      return;
-    }
-    if (checkEmail) {
-      notifyError("Email đã tồn tại");
-      return;
-    }
-
     try {
-      const date = dayjs().format("YYYY-MM-DD HH:mm:ss");
-      const newCV = { ...cv, ...values, createAt: date };
+      const newCV = new FormData();
+      newCV.append("idJob", id);
+      for (const field of ["fullName", "email", "city", "phone", "description"]) {
+        newCV.append(field, values[field]);
+      }
+      const selectedFile = values.resumeFile?.[0]?.originFileObj;
+      if (selectedFile) newCV.append("resumeFile", selectedFile);
       const res = await applyCv(newCV);
       if (res) {
         dispatch(
@@ -78,7 +40,9 @@ function FormApply({ data, id, onClose }) {
         );
       }
     } catch (err) {
-      notifyError("Có lỗi xảy ra khi nộp CV");
+      notifyError(
+        err instanceof Error ? err.message : "Có lỗi xảy ra khi nộp CV",
+      );
     }
   };
 
@@ -173,17 +137,27 @@ function FormApply({ data, id, onClose }) {
           </Form.Item>
 
           <Form.Item
-            label="Danh sách các link project"
-            name="linkProject"
-            rules={[
-              { required: true, message: "Vui lòng nhập đầy đủ thông tin" },
-            ]}
+            label="Tải CV (PDF, không bắt buộc)"
+            name="resumeFile"
+            valuePropName="fileList"
+            getValueFromEvent={(event) => event?.fileList}
+            rules={[{
+              validator: (_rule, fileList) => {
+                const file = fileList?.[0]?.originFileObj;
+                if (!file) return Promise.resolve();
+                if (file.type !== "application/pdf" || !file.name.toLowerCase().endsWith(".pdf")) {
+                  return Promise.reject(new Error("Chỉ chấp nhận file PDF"));
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                  return Promise.reject(new Error("Dung lượng file tối đa là 5 MB"));
+                }
+                return Promise.resolve();
+              },
+            }]}
           >
-            <TextArea
-              prefix={<ProjectOutlined />}
-              style={{ height: 120, resize: "none" }}
-              placeholder="Ví dụ: https://github.com/username/project1"
-            />
+            <Upload accept=".pdf,application/pdf" maxCount={1} beforeUpload={() => false}>
+              <Button icon={<UploadOutlined />}>Chọn file PDF</Button>
+            </Upload>
           </Form.Item>
 
         </Form>

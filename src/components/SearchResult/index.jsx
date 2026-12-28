@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { getJobs } from "../../services/jobService";
+import {
+  getJobs,
+  isJobAcceptingApplications,
+} from "../../services/jobService";
 import { getCompany } from "../../services/companiesService";
 import { Tag, Empty, Spin } from "antd";
 import JobItem from "../JobItem";
@@ -35,7 +38,7 @@ function SearchResult() {
             item.tags?.some((tag) =>
               tag.toLowerCase().includes(keyword.toLowerCase())
             );
-          return matchCity && item.status && matchKeyword;
+          return matchCity && isJobAcceptingApplications(item) && matchKeyword;
         });
 
         setJobs(filtered);

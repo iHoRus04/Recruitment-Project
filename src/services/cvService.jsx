@@ -1,25 +1,25 @@
-import {del, get, post, update} from "../utils/request"
-export const applyCv = async (data)=>{
-    const res = post("cv",data);
-    return res;
-}
-export const getCV = async ()=>{
-    const res = await get("cv");
-    return res;
-} 
-export const findCV = async (id)=>{
-    const res = await get(`cv/${id}`);
-    return res;
-} 
-export const statusCV = async (id,data)=>{
-    const res = await update(`cv/${id}`,data);
-    return res;
-}
-export const getCompanyCV = async (id)=>{
-    const res = await get(`cv?idCompany=${id}`);
-    return res;
-} 
-export const deleteCV  = async (id)=>{
-    const res = await del(`cv/${id}`);
-    return res;
-}
+import {
+  backendDelete,
+  backendDownload,
+  backendGet,
+  backendPatch,
+  backendPost,
+} from "../utils/request";
+export const applyCv = async (data) => {
+  return await backendPost("cv", data);
+};
+export const findCV = async (id) => {
+  return await backendGet(`cv/${id}`);
+};
+export const statusCV = async (id, data) => {
+  return await backendPatch(`cv/${id}`, data);
+};
+export const getCompanyCV = async () => {
+  return await backendGet(`cv`);
+};
+export const deleteCV = async (id) => {
+  return await backendDelete(`cv/${id}`);
+};
+export const downloadCvResume = async (id) => {
+  return await backendDownload(`cv/${id}/resume`);
+};

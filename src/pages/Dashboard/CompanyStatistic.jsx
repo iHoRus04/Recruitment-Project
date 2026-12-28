@@ -26,15 +26,15 @@ function CompanyStatistic() {
     infoCompany: null,
   });
 
-  const id = Cookies.get("id");
+  const companyId = Cookies.get("companyId");
 
   useEffect(() => {
     const fetchAPI = async () => {
       try {
         const [jobs, cvs, company] = await Promise.all([
-          getCompanyJobs(id),
-          getCompanyCV(id),
-          findCompany(id),
+          getCompanyJobs(companyId),
+          getCompanyCV(companyId),
+          findCompany(companyId),
         ]);
 
         const obj = {
@@ -53,10 +53,10 @@ function CompanyStatistic() {
       }
     };
 
-    if (id) {
+    if (companyId) {
       fetchAPI();
     }
-  }, [id]);
+  }, [companyId]);
 
   return (
     <div style={{ padding: 10 }}>

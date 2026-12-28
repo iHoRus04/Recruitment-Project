@@ -10,14 +10,14 @@ function InfoCompany() {
   const [form] = Form.useForm();
   const [edit, setEdit] = useState(false);
   const [loading, setLoading] = useState(false);
-  const id = Cookies.get("id");
+  const companyId = Cookies.get("companyId");
   const [data, setData] = useState({});
   const dispatch = useDispatch();
 
   const hdSave = async (values) => {
     try {
       setLoading(true);
-      await editCompany(id, values);
+      await editCompany(companyId, values);
       setData(values);
       dispatch(
         showNotification({
@@ -27,12 +27,10 @@ function InfoCompany() {
       );
       setEdit(false);
     } catch (error) {
-      dispatch(
-        showNotification({
-          type: "error",
-          message: "Cập nhật thất bại ❌",
-        })
-      );
+      dispatch(showNotification({
+        type: "error",
+        message: error instanceof Error ? error.message : "Đăng ký thất bại",
+      }));
     } finally {
       setLoading(false);
     }
@@ -51,7 +49,7 @@ function InfoCompany() {
     const fetchAPI = async () => {
       setLoading(true);
       try {
-        const res = await findCompany(id);
+        const res = await findCompany(companyId);
         setData(res);
         form.setFieldsValue(res);
       } catch (err) {
@@ -61,7 +59,7 @@ function InfoCompany() {
       }
     };
     fetchAPI();
-  }, [id, form]);
+  }, [companyId, form]);
 
   return (
     <Spin spinning={loading}>

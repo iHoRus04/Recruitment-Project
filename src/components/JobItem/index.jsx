@@ -7,10 +7,12 @@ import {
   CodeOutlined,
 } from "@ant-design/icons";
 import { Link } from "react-router-dom";
+import dayjs from "dayjs";
 
 const { Title, Text } = Typography;
 
 function JobItem({ item ,company}) {
+  console.log(item);
   
   return (
     <Link to={`/jobs/${item.id}`}>
@@ -49,7 +51,7 @@ function JobItem({ item ,company}) {
         <br />
         <Text>
           <CalendarOutlined style={{ color: "#722ed1", marginRight: 8 }} />
-          Ngày tạo: {item.createAt}
+          Ngày tạo: {dayjs(item.createdAt).format("DD/MM/YYYY")}
         </Text>
       </div>
     </Card>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import { Col, Row, Card, Divider, Button, Tag } from "antd";
+import { useNavigate, useParams } from "react-router-dom";
+import { Col, Row, Card, Divider, Button, Tag, message } from "antd";
 import {
     ArrowLeftOutlined,
     MailOutlined,
@@ -14,30 +14,45 @@ import {
     CalendarOutlined,
     FileTextOutlined,
 } from "@ant-design/icons";
-import { statusCV } from "../../services/cvService";
+import { downloadCvResume, findCV, statusCV } from "../../services/cvService";
 import dayjs from "dayjs";
 
 function DetailCV() {
     const [data, setData] = useState(null);
-    const location = useLocation();
     const navigate = useNavigate();
+    const { id } = useParams();
+
+    const handleDownloadResume = async () => {
+        try {
+            const blob = await downloadCvResume(id);
+            const url = URL.createObjectURL(blob);
+            const anchor = document.createElement("a");
+            anchor.href = url;
+            anchor.download = data.resumeFileName || "resume.pdf";
+            document.body.appendChild(anchor);
+            anchor.click();
+            anchor.remove();
+            URL.revokeObjectURL(url);
+        } catch (error) {
+            message.error(error instanceof Error ? error.message : "Không thể tải CV");
+        }
+    };
 
     useEffect(() => {
-        if (location.state?.record) {
-            setData(location.state.record);
-
-            const fetchAPI = async () => {
-                try {
-                    await statusCV(location.state.record.id, { statusRead: true });
-                } catch (error) {
-                    console.error(error);
+        const fetchAPI = async () => {
+            try {
+                const cv = await findCV(id);
+                setData(cv);
+                if (!cv.statusRead) {
+                    await statusCV(id, { statusRead: true });
                 }
-            };
-            fetchAPI();
-        } else {
-            navigate("/admin/manage-cv");
-        }
-    }, [location.state, navigate]);
+            } catch (error) {
+                console.error("Không thể tải CV:", error);
+                navigate("/admin/manage-cv");
+            }
+        };
+        fetchAPI();
+    }, [id, navigate]);
 
     if (!data) return null;
 
@@ -98,7 +113,16 @@ function DetailCV() {
 
                 <Divider />
 
-                <Row> <Col span={24}> <Card title="Danh sách project" style={{ background: "#fafafa", borderRadius: 8 }} > <a href={data.linkProject} target="_blank" rel="noreferrer" style={{ fontSize: 16 }} > <LinkOutlined /> {data.linkProject} </a> </Card> </Col> </Row> </Card>
+                {(data.resumeFileKey || data.linkProject) && <Row gutter={[16, 16]}>
+                    {data.resumeFileKey && <Col span={24}><Card title="CV PDF" style={{ background: "#fafafa", borderRadius: 8 }}>
+                        <Button type="primary" icon={<FileTextOutlined />} onClick={handleDownloadResume}>Tải {data.resumeFileName || "CV.pdf"}</Button>
+                        {data.resumeFileSize ? <span style={{ marginLeft: 12 }}>{(data.resumeFileSize / (1024 * 1024)).toFixed(2)} MB</span> : null}
+                    </Card></Col>}
+                    {data.linkProject && <Col span={24}><Card title="Link project đã nộp" style={{ background: "#fafafa", borderRadius: 8 }}>
+                        <a href={data.linkProject} target="_blank" rel="noreferrer" style={{ fontSize: 16 }}><LinkOutlined /> {data.linkProject}</a>
+                    </Card></Col>}
+                </Row>}
+            </Card>
 
             <Divider />
 
@@ -110,11 +134,11 @@ function DetailCV() {
                     boxShadow: "0 4px 12px rgba(0,0,0,0.08)",
                 }}
             >
-                {data.job && data.job.length > 0 ? (
+                {data.job ? (
                     <Row gutter={[16, 16]}>
 
                         <Col span={24}>
-                            <h3 style={{ marginBottom: 8 }}>{data.job[0].name}</h3>
+                            <h3 style={{ marginBottom: 8 }}>{data.job.name}</h3>
                         </Col>
 
                         <Col span={24}>
@@ -123,7 +147,7 @@ function DetailCV() {
                                 <b>Kỹ năng yêu cầu:</b>
                             </p>
                             <div>
-                                {data.job[0].tags?.map((tag, idx) => (
+                                {data.job.tags?.map((tag, idx) => (
                                     <Tag color="blue" key={idx}>
                                         {tag}
                                     </Tag>
@@ -134,14 +158,14 @@ function DetailCV() {
                         <Col xs={24} sm={12}>
                             <p>
                                 <DollarOutlined style={{ marginRight: 8, color: "#fa8c16" }} />
-                                <b>Mức lương:</b> {data.job[0].salary}
+                                <b>Mức lương:</b> {data.job.salary}
                             </p>
                         </Col>
 
                         <Col xs={24} sm={12}>
                             <p>
                                 <EnvironmentOutlined style={{ marginRight: 8, color: "#52c41a" }} />
-                                <b>Thành phố:</b> {data.job[0].city?.join(", ")}
+                                <b>Thành phố:</b> {data.job.city?.join(", ")}
                             </p>
                         </Col>
 
@@ -149,7 +173,7 @@ function DetailCV() {
                             <p>
                                 <CalendarOutlined style={{ marginRight: 8, color: "#1890ff" }} />
                                 <b>Ngày đăng:</b>{" "}
-                                {dayjs(data.job[0].createAt).format("DD/MM/YYYY")}
+                                {dayjs(data.job.createdAt).format("DD/MM/YYYY")}
                             </p>
                         </Col>
 
@@ -157,7 +181,7 @@ function DetailCV() {
                             <p>
                                 <CalendarOutlined style={{ marginRight: 8, color: "#ff4d4f" }} />
                                 <b>Hết hạn:</b>{" "}
-                                {dayjs(data.job[0].expiryAt).format("DD/MM/YYYY")}
+                                {dayjs(data.job.expiryAt).format("DD/MM/YYYY")}
                             </p>
                         </Col>
 
@@ -166,7 +190,7 @@ function DetailCV() {
                             <p>
                                 <FileTextOutlined style={{ marginRight: 8, color: "#13c2c2" }} />
                                 <b>Trạng thái:</b>{" "}
-                                {data.job[0].status ? (
+                                {data.job.status ? (
                                     <Tag color="green">Đang tuyển</Tag>
                                 ) : (
                                     <Tag color="red">Hết hạn</Tag>
@@ -180,7 +204,7 @@ function DetailCV() {
                                 <b>Mô tả công việc:</b>
                             </p>
                             <p style={{ whiteSpace: "pre-line", marginLeft: 28 }}>
-                                {data.job[0].description}
+                                {data.job.description}
                             </p>
                         </Col>
                     </Row>

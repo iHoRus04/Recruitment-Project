@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { findJobs } from "../../services/jobService";
+import {
+  findJobs,
+  isJobAcceptingApplications,
+} from "../../services/jobService";
 import { getCompany } from "../../services/companiesService";
 import { Button, Tag, Card, Row, Col, Typography, Divider, Modal, Space, Spin } from "antd";
 import FormApply from "../FormApply";
@@ -56,6 +59,8 @@ function JobDetails() {
 
   if (!data) return <Spin tip="Đang tải dữ liệu..." fullscreen />;
 
+  const acceptsApplications = isJobAcceptingApplications(data);
+
   return (
     <>
       <Modal
@@ -92,12 +97,12 @@ function JobDetails() {
           <Col>
             <Title level={2}>{data.name}</Title>
             <Text type="secondary">
-              Đăng tải: {timeSince(data.createAt)} | Hạn nộp:{" "}
+              Đăng tải: {timeSince(data.createdAt)} | Hạn nộp:{" "}
               {dayjs(data.expiryAt).format("DD/MM/YYYY")}
             </Text>
           </Col>
           <Col>
-            <Button disabled={!data.status} type="primary" onClick={showModal} size="large">
+            <Button disabled={!acceptsApplications} type="primary" onClick={showModal} size="large">
               Ứng tuyển ngay
             </Button>
           </Col>
@@ -121,7 +126,13 @@ function JobDetails() {
           <Col xs={24} sm={12} md={6}>
             <Card>
               <Text strong>Trạng thái</Text>
-              <p>{data.status ? "Đang tuyển" : "Đã đóng"}</p>
+              <p>
+                {acceptsApplications
+                  ? "Đang tuyển"
+                  : data.status
+                    ? "Đã hết hạn"
+                    : "Đã đóng"}
+              </p>
             </Card>
           </Col>
           <Col xs={24} sm={12} md={6}>

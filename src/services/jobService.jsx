@@ -1,42 +1,35 @@
-import { del, get, post, update } from "../utils/request"
+import {
+  backendDelete,
+  backendGet,
+  backendPatch,
+  backendPost,
+} from "../utils/request";
 
-export const getJobs = async ()=>{
-    const res = await get(`jobs`);
-    return res;
-}
-export const getListCity = async ()=>{
-    const jobs = await get(`jobs`);
-    const cities = jobs.flatMap(item => item.city);
-    const res = [...new Set(cities)];
-    return res;
-}
-export const findJobs = async (id)=>{
-    const res = await get(`jobs/${id}`);
-    return res;
-}
-export const getCompanyJobs= async (id)=>{
-    const res = await get(`jobs?idCompany=${id}`);
-    return res;
-    
-}
-export const getCity = async ()=>{
-    const res = await get("cities");
-    return res;
-}
-export const getTags = async ()=>{
-    const res = await get("tags");
-    return res;
+export const getJobs = async () => backendGet("jobs");
+
+export const isJobAcceptingApplications = (job) =>
+  Boolean(job.status) &&
+  (!job.expiryAt || new Date(job.expiryAt).getTime() > Date.now());
+
+async function getUniqueJobValues(field) {
+  const jobs = await getJobs();
+  const values = jobs.flatMap((job) =>
+    Array.isArray(job[field]) ? job[field] : [],
+  );
+
+  return [...new Set(values.filter((value) => typeof value === "string"))];
 }
 
-export const createJob = async (data)=>{
-    const res = await post("jobs",data);
-    return res;
-}
-export const updateJob = async (id,data)=>{
-    const res = await update(`jobs/${id}`,data);
-    return res;
-}
-export const deleteJob = async (id)=>{
-    const res = await del(`jobs/${id}`);
-    return res;
-}
+export const getListCity = () => getUniqueJobValues("city");
+
+export const findJobs = async (id) => backendGet(`jobs/${id}`);
+
+export const getCompanyJobs = async (id) =>
+  backendGet(`jobs?idCompany=${id}`);
+
+export const createJob = async (data) => backendPost("jobs", data);
+
+export const updateJob = async (id, data) =>
+  backendPatch(`jobs/${id}`, data);
+
+export const deleteJob = async (id) => backendDelete(`jobs/${id}`);

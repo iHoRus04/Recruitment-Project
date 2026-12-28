@@ -7,7 +7,7 @@ function DeleteJob({record,onUpdate}){
     const dispatch = useDispatch();
     const hdDel = async ()=>{
         try {
-            const res = await deleteJob(record.id);
+            await deleteJob(record.id);
             dispatch(showNotification({
                 type:"success",
                 message:"Xóa thành công"
@@ -15,7 +15,7 @@ function DeleteJob({record,onUpdate}){
             if(onUpdate) await onUpdate();
     
             
-        } catch (error) {
+        } catch (e) {
             dispatch(showNotification({
                 type: "error",
                 message: "Xóa thất bại"

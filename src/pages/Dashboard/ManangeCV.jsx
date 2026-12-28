@@ -1,41 +1,45 @@
-import { useCallback, useEffect, useState } from "react";
-import Cookies from "js-cookie";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { getCompanyCV } from "../../services/cvService";
-import { Table, Tag, Space } from "antd";
+import { Input, Select, Table, Tag, Space } from "antd";
 import { Link } from "react-router-dom";
-import { getJobs } from "../../services/jobService";
 import dayjs from "dayjs";
 import DeleteCV from "../../components/DeleteCV";
 
 function ManageCV() {
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
-  const id = Cookies.get("id");
+  const [searchName, setSearchName] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
 
   const fetchAPI = useCallback(async () => {
     setLoading(true);
     try {
-      const [cvList, jobList] = await Promise.all([
-        getCompanyCV(id),
-        getJobs(),
-      ]);
-
-      const res = cvList.map((item) => ({
-        ...item,
-        job: jobList.find((job) => Number(job.id) === Number(item.idJob)),
-      }));
-
-      setData(res);
+      setData(await getCompanyCV());
     } catch (err) {
       console.error("Lỗi khi load CV:", err);
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, []);
 
   useEffect(() => {
     fetchAPI();
   }, [fetchAPI]);
+
+  const filteredData = useMemo(() => {
+    const normalizedName = searchName.trim().toLocaleLowerCase();
+
+    return data.filter((cv) => {
+      const matchesName =
+        cv.fullName.toLocaleLowerCase().includes(normalizedName) ||
+        cv.job?.name?.toLocaleLowerCase().includes(normalizedName);
+      const matchesStatus =
+        statusFilter === "all" ||
+        cv.statusRead === (statusFilter === "read");
+
+      return matchesName && matchesStatus;
+    });
+  }, [data, searchName, statusFilter]);
 
   const columns = [
     {
@@ -65,19 +69,14 @@ function ManageCV() {
     },
     {
       title: "Ngày gửi",
-      dataIndex: "createAt",
-      key: "createAt",
+      dataIndex: "createdAt",
+      key: "createdAt",
       render: (text) => dayjs(text).format("DD/MM/YYYY HH:mm"),
     },
     {
       title: "Trạng thái",
       dataIndex: "statusRead",
       key: "statusRead",
-      filters: [
-        { text: "Đã đọc", value: true },
-        { text: "Chưa đọc", value: false },
-      ],
-      onFilter: (value, record) => record.statusRead === value,
       render: (_, record) =>
         record.statusRead ? (
           <Tag color="green">Đã đọc</Tag>
@@ -102,8 +101,27 @@ function ManageCV() {
   return (
     <div style={{ padding: 24, minHeight: "100vh" }}>
       <h2 style={{ marginBottom: 16 }}>Danh sách CV</h2>
+      <Space wrap style={{ marginBottom: 16 }}>
+        <Input
+          allowClear
+          placeholder="Tìm theo tên ứng viên hoặc công việc"
+          value={searchName}
+          onChange={(event) => setSearchName(event.target.value)}
+          style={{ width: 280 }}
+        />
+        <Select
+          value={statusFilter}
+          onChange={setStatusFilter}
+          style={{ width: 180 }}
+          options={[
+            { value: "all", label: "Tất cả trạng thái" },
+            { value: "unread", label: "Chưa đọc" },
+            { value: "read", label: "Đã đọc" },
+          ]}
+        />
+      </Space>
       <Table
-        dataSource={data}
+        dataSource={filteredData}
         rowKey="id"
         columns={columns}
         loading={loading}

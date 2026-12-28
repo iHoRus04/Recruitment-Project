@@ -1,59 +1,68 @@
-import { Form, Input, Button, Typography, Checkbox, } from "antd";
+import { Form, Input, Button, Typography, Checkbox } from "antd";
 import { UserOutlined, LockOutlined } from "@ant-design/icons";
 import { loginUser } from "../../services/userService";
-import {useDispatch} from "react-redux";
-import {showNotification} from "../../redux-toolkit/notificationSlice";
-import { v4 as uuidv4 } from 'uuid';
+import { useDispatch } from "react-redux";
+import { showNotification } from "../../redux-toolkit/notificationSlice";
 import Cookies from "js-cookie";
 
 const { Title } = Typography;
 
-function Login({ onClose ,closeDrawer}) {
+function Login({ onClose, closeDrawer }) {
   const dispatch = useDispatch();
   const onFinish = async (values) => {
-  try {
-    const res = await loginUser(values);
-    if (res.length > 0) {
-      dispatch(showNotification({
-        type: "success",
-        message: "Đăng nhập thành công",
-        description: "Chào mừng bạn đã quay trở lại!",
-      }));
-      if (onClose && closeDrawer){
-        onClose();
-        closeDrawer();
+    try {
+      const res = await loginUser(values);
+
+      if (res) {
+        dispatch(
+          showNotification({
+            type: "success",
+            message: "Đăng nhập thành công",
+            description: "Chào mừng bạn đã quay trở lại!",
+          }),
+        );
+        if (onClose && closeDrawer) {
+          onClose();
+          closeDrawer();
+        }
+        const user = res.user;
+
+        const token = res.token;
+
+        // Backend trả expiresAt để cookie và JWT cùng hết hạn.
+        // Giữ fallback để tương thích với backend cũ trong lúc triển khai.
+        const expires = res.expiresAt
+          ? new Date(res.expiresAt)
+          : values.remember
+            ? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+            : new Date(Date.now() + 60 * 60 * 1000);
+
+        Cookies.set("token", token, { expires });
+        Cookies.set("id", user.id, { expires });
+        Cookies.set("companyId", user.companyId, { expires });
+        Cookies.set("email", user.email, { expires });
+      } else {
+        dispatch(
+          showNotification({
+            type: "error",
+            message: "Đăng nhập thất bại",
+            description: "Email hoặc mật khẩu không chính xác 222!",
+          }),
+        );
       }
-      const user = res[0];
-      
-      const token = uuidv4();
-      const expires = values.remember ? 7 : undefined;
-
-      Cookies.set("token", token, { expires });
-      Cookies.set("id", user.id, { expires });
-      Cookies.set("fullName", user.fullName, { expires });
-      Cookies.set("email", user.email, { expires });
-      
-
-    } else {
-      dispatch(showNotification({
-        type: "error",
-        message: "Đăng nhập thất bại",
-        description: "Email hoặc mật khẩu không chính xác!",
-      }));
+    } catch (error) {
+      dispatch(
+        showNotification({
+          type: "error",
+          message:
+            error instanceof Error ? error.message : "Đăng nhập thất bại",
+        }),
+      );
     }
-  } catch (err) {
-    dispatch(showNotification({
-      type: "error",
-      message: "Lỗi hệ thống",
-      description: "Không thể kết nối tới server. Vui lòng thử lại sau!",
-    }));
-  }
-};
-
+  };
 
   return (
     <>
-    
       <div
         style={{
           maxWidth: 400,
@@ -78,7 +87,6 @@ function Login({ onClose ,closeDrawer}) {
           layout="vertical"
           requiredMark={false}
         >
-       
           <Form.Item
             label="Email"
             name="email"
@@ -94,7 +102,6 @@ function Login({ onClose ,closeDrawer}) {
             />
           </Form.Item>
 
-          
           <Form.Item
             label="Mật khẩu"
             name="password"
@@ -107,12 +114,10 @@ function Login({ onClose ,closeDrawer}) {
             />
           </Form.Item>
 
-          
           <Form.Item name="remember" valuePropName="checked">
             <Checkbox>Ghi nhớ đăng nhập</Checkbox>
           </Form.Item>
 
-          
           <Form.Item>
             <Button type="primary" htmlType="submit" size="large" block>
               Đăng nhập

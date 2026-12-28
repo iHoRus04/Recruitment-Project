@@ -13,7 +13,10 @@ import {
 } from "antd";
 import { ArrowLeftOutlined } from "@ant-design/icons";
 import { findCompany } from "../../services/companiesService";
-import { getCompanyJobs } from "../../services/jobService";
+import {
+  getCompanyJobs,
+  isJobAcceptingApplications,
+} from "../../services/jobService";
 import JobItem from "../JobItem";
 
 function CompanyResult() {
@@ -31,7 +34,11 @@ function CompanyResult() {
 
         if (res) {
           setCompany(res);
-          setJobs(Array.isArray(jobList) ? jobList : []);
+          setJobs(
+            Array.isArray(jobList)
+              ? jobList.filter(isJobAcceptingApplications)
+              : [],
+          );
         }
       } catch (error) {
         console.error("Lỗi khi tải dữ liệu công ty:", error);

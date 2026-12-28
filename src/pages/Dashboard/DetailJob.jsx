@@ -8,6 +8,7 @@ import {
   CalendarOutlined,
   FileTextOutlined,
 } from "@ant-design/icons";
+import dayjs from "dayjs";
 
 function DetailJob() {
   const location = useLocation();
@@ -78,7 +79,7 @@ function DetailJob() {
                 <CalendarOutlined
                   style={{ marginRight: 8, color: "#1890ff" }}
                 />
-                <b>Ngày đăng:</b> {job.createAt}
+                <b>Ngày đăng:</b> {dayjs(job.createdAt).format("DD/MM/YYYY")}
               </p>
             </Col>
 
@@ -87,7 +88,7 @@ function DetailJob() {
                 <CalendarOutlined
                   style={{ marginRight: 8, color: "#ff4d4f" }}
                 />
-                <b>Hết hạn:</b> {job.expiryAt}
+                <b>Hết hạn:</b> {dayjs(job.expiryAt).format("DD/MM/YYYY")}
               </p>
             </Col>
 
