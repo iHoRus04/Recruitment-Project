@@ -88,3 +88,96 @@ export const JOB_TAGS = [
   "UI/UX Design",
   "Vue.js",
 ];
+
+export const IT_SECTORS = [
+  {
+    key: "frontend",
+    label: "Frontend & Web",
+    shortLabel: "Frontend",
+    description: "React, Vue, TypeScript và kiến trúc giao diện hiệu năng cao",
+    tags: ["React", "Vue.js", "TypeScript", "JavaScript", "HTML", "CSS", "Tailwind CSS"],
+  },
+  {
+    key: "backend",
+    label: "Backend & API",
+    shortLabel: "Backend",
+    description: "Node.js, Java, Go, Python và hệ thống phân tán chịu tải lớn",
+    tags: [
+      "Node.js",
+      "Express.js",
+      "Java",
+      "Spring Boot",
+      "Python",
+      "Django",
+      "Go",
+      "PHP",
+      "Laravel",
+      "C#",
+      ".NET",
+      "REST API",
+      "GraphQL",
+    ],
+  },
+  {
+    key: "data-ai",
+    label: "Data & AI",
+    shortLabel: "Data & AI",
+    description: "Machine Learning, Trí tuệ nhân tạo, Phân tích & Hạ tầng dữ liệu",
+    tags: [
+      "Artificial Intelligence",
+      "Machine Learning",
+      "Data Analysis",
+      "Python",
+      "SQL",
+      "PostgreSQL",
+      "MongoDB",
+      "MySQL",
+    ],
+  },
+  {
+    key: "cloud-devops",
+    label: "Cloud & DevOps",
+    shortLabel: "Cloud & DevOps",
+    description: "AWS, Azure, Kubernetes, Docker và tự động hóa hạ tầng",
+    tags: ["AWS", "Azure", "Docker", "Kubernetes", "Redis", "Git"],
+  },
+  {
+    key: "design",
+    label: "UI/UX & Product Design",
+    shortLabel: "UI/UX Design",
+    description: "Thiết kế trải nghiệm, Design System và tạo mẫu trên Figma",
+    tags: ["UI/UX Design", "Figma", "CSS", "Tailwind CSS"],
+  },
+  {
+    key: "product",
+    label: "Product & Analysis",
+    shortLabel: "Product & BA",
+    description: "Quản trị sản phẩm, Phân tích nghiệp vụ và Điều phối dự án",
+    tags: ["Product Management", "Project Management", "Business Analysis", "Leadership"],
+  },
+  {
+    key: "growth",
+    label: "Growth & Business",
+    shortLabel: "Growth & Ops",
+    description: "Digital Marketing, SEO, Kinh doanh công nghệ và Vận hành",
+    tags: [
+      "Digital Marketing",
+      "SEO",
+      "Content Marketing",
+      "Sales",
+      "Customer Service",
+      "Human Resources",
+      "Accounting",
+    ],
+  },
+];
+
+export function matchJobToSector(job, sectorKey) {
+  if (!sectorKey || sectorKey === "All") return true;
+  const sector = IT_SECTORS.find((item) => item.key === sectorKey);
+  if (!sector) return true;
+  const jobTags = Array.isArray(job?.tags) ? job.tags : [];
+  return jobTags.some((tag) =>
+    sector.tags.some((st) => st.toLowerCase() === String(tag).toLowerCase()),
+  );
+}

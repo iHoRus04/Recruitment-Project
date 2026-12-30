@@ -1,89 +1,117 @@
+import { Suspense, lazy } from "react";
 import { useRoutes } from "react-router-dom";
-import LayoutDefault from "../components/Layout";
-import Home from "../pages/Home";
-import SearchResult from "../components/SearchResult";
-import JobDetails from "../components/JobDetails";
-import Company from "../pages/Company";
-import CompanyResult from "../components/CompanyResult";
-import PrivateProtect from "../components/PrivateProtect";
-import LayoutAdmin from "../components/LayoutAdmin";
-import CompanyStatistic from "../pages/Dashboard/CompanyStatistic";
-import InfoCompany from "../pages/Dashboard/InfoCompany";
-import ManageCV from "../pages/Dashboard/ManangeCV";
-import DetailCV from "../pages/Dashboard/DetailCV";
-import ManageJobs from "../pages/Dashboard/ManageJobs";
-import DetailJob from "../pages/Dashboard/DetailJob";
-import CreateJob from "../components/CreateJob";
-function RouterObject (){
-    const routers = useRoutes([
+import PublicLayout from "@/layouts/PublicLayout";
+import PrivateRoute from "@/layouts/PrivateRoute";
+import RouteFallback from "@/components/common/RouteFallback";
+
+const AdminLayout = lazy(() => import("@/layouts/AdminLayout"));
+
+const HomePage = lazy(() => import("@/pages/public/HomePage"));
+const SearchJobsPage = lazy(() => import("@/pages/public/SearchJobsPage"));
+const JobDetailPage = lazy(() => import("@/pages/public/JobDetailPage"));
+const CompaniesPage = lazy(() => import("@/pages/public/CompaniesPage"));
+const CompanyDetailPage = lazy(
+  () => import("@/pages/public/CompanyDetailPage"),
+);
+const SavedJobsPage = lazy(() => import("@/pages/public/SavedJobsPage"));
+const NotFoundPage = lazy(() => import("@/pages/public/NotFoundPage"));
+
+const DashboardPage = lazy(() => import("@/pages/admin/DashboardPage"));
+const CompanyProfilePage = lazy(
+  () => import("@/pages/admin/CompanyProfilePage"),
+);
+const ManageCVsPage = lazy(() => import("@/pages/admin/ManageCVsPage"));
+const CVDetailPage = lazy(() => import("@/pages/admin/CVDetailPage"));
+const ManageJobsPage = lazy(() => import("@/pages/admin/ManageJobsPage"));
+const JobDetailAdminPage = lazy(
+  () => import("@/pages/admin/JobDetailAdminPage"),
+);
+const CreateJobPage = lazy(() => import("@/pages/admin/CreateJobPage"));
+
+function withSuspense(element) {
+  return <Suspense fallback={<RouteFallback />}>{element}</Suspense>;
+}
+
+function RouterObject() {
+  return useRoutes([
+    {
+      path: "/",
+      element: <PublicLayout />,
+      children: [
         {
-            path: "/",
-            element: <LayoutDefault/>,
-            children:[{
-                index: true,
-                element: <Home/>
-            },
-            {
-                path:"search",
-                element: <SearchResult/> 
-            },
-            {
-                path:"jobs/:id",
-                element: <JobDetails/> 
-            },
-            {
-                path:"companies",
-                element: <Company/> 
-            },
-            {
-                path:"companies/:id",
-                element: <CompanyResult/> 
-            }
-            ]
+          index: true,
+          element: withSuspense(<HomePage />),
         },
         {
-            element:<PrivateProtect/>,
-            children:[
-                {
-                    path:"admin",
-                    element:<LayoutAdmin/>,
-                    children:[
-                        {
-                            index: true,
-                            element: <CompanyStatistic/>
-                        },
-                        {
-                            path: "info-company",
-                            element: <InfoCompany/>
-                        },
-                        {
-                            path: "manage-cv",
-                            element: <ManageCV/>
-                        },
-                        {
-                            path: "manage-cv/:id",
-                            element: <DetailCV/>
-                        },
-                        {
-                            path: "manage-jobs",
-                            element: <ManageJobs/>
-                        },
-                        {
-                            path: "manage-jobs/:id",
-                            element: <DetailJob/>
-                        },
-                        {
-                            path: "create-job",
-                            element: <CreateJob/>
-                        },
-
-                        
-                    ]
-                }
-            ]
-
-        }
-    ]);
-    return routers;
+          path: "search",
+          element: withSuspense(<SearchJobsPage />),
+        },
+        {
+          path: "jobs/:id",
+          element: withSuspense(<JobDetailPage />),
+        },
+        {
+          path: "companies",
+          element: withSuspense(<CompaniesPage />),
+        },
+        {
+          path: "companies/:id",
+          element: withSuspense(<CompanyDetailPage />),
+        },
+        {
+          path: "saved-jobs",
+          element: withSuspense(<SavedJobsPage />),
+        },
+        {
+          path: "*",
+          element: withSuspense(<NotFoundPage />),
+        },
+      ],
+    },
+    {
+      element: <PrivateRoute />,
+      children: [
+        {
+          path: "admin",
+          element: withSuspense(<AdminLayout />),
+          children: [
+            {
+              index: true,
+              element: withSuspense(<DashboardPage />),
+            },
+            {
+              path: "info-company",
+              element: withSuspense(<CompanyProfilePage />),
+            },
+            {
+              path: "manage-cv",
+              element: withSuspense(<ManageCVsPage />),
+            },
+            {
+              path: "manage-cv/:id",
+              element: withSuspense(<CVDetailPage />),
+            },
+            {
+              path: "manage-jobs",
+              element: withSuspense(<ManageJobsPage />),
+            },
+            {
+              path: "manage-jobs/:id",
+              element: withSuspense(<JobDetailAdminPage />),
+            },
+            {
+              path: "create-job",
+              element: withSuspense(<CreateJobPage />),
+            },
+            {
+              path: "*",
+              element: withSuspense(<NotFoundPage />),
+            },
+          ],
+        },
+      ],
+    },
+  ]);
 }
+
 export default RouterObject;

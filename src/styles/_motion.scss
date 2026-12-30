@@ -1,0 +1,519 @@
+/* =========================================================
+   MOTION SYSTEM (Emil Kowalski — emil-design-eng & choreograph)
+   - Curves: --ease-out, --ease-in-out, --ease-drawer
+   - GPU properties only: transform, opacity, clip-path
+   - Hover motion gated to pointer: fine
+   - Reduced motion: gentler opacity-only, never zero feedback
+   ========================================================= */
+
+/* 1. Tactile Press Feedback (160ms var(--ease-out)) */
+.ant-btn:not(:disabled),
+.ed-hero__pill-white,
+.ed-hero__pill-outline,
+.ed-chip,
+.quick-tags__btn,
+.admin-topbar__icon-btn,
+.admin-topbar__user-trigger,
+.admin-rail__collapse-btn,
+.admin-rail__footer-btn,
+.kpi-mini-card--clickable,
+.matrix-table__cell--clickable,
+.donut-widget__legend-item {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease;
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+/* 2. Hero Folded Surface Curtain + Smooth Pointer Parallax Planes */
+.ed-fold-reveal {
+  animation: ed-fold-curtain 700ms var(--ease-in-out) both;
+}
+
+.ed-fold-plane {
+  transition: transform 320ms var(--ease-out);
+  will-change: transform;
+}
+
+@keyframes ed-fold-curtain {
+  from {
+    clip-path: inset(0 0 100% 0);
+    opacity: 0.2;
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    opacity: 0.48;
+  }
+}
+
+/* 3. Seamless Partner Marquee (linear constant motion, pauses on hover/focus) */
+.ed-marquee {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 5%,
+    #000 95%,
+    transparent
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 5%,
+    #000 95%,
+    transparent
+  );
+
+  &__track {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    width: max-content;
+    animation: ed-marquee-scroll 26s linear infinite;
+  }
+
+  &__group {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    flex-shrink: 0;
+  }
+
+  &:hover .ed-marquee__track,
+  &:focus-within .ed-marquee__track {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes ed-marquee-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* 4. Sector Cell Electric Blue Curtain Sweep & Job Row Lead Bar */
+.sector-cell:not(.sector-cell--cta)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--blue-500);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 280ms var(--ease-out);
+}
+
+.ed-job-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--blue-500);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 220ms var(--ease-out);
+}
+
+/* 5. Pointer-Gated Hover Motion (no sticky hover on touch devices) */
+@media (hover: hover) and (pointer: fine) {
+  .sector-cell:not(.sector-cell--cta):hover::before {
+    transform: scaleY(1);
+  }
+
+  .sector-cell:not(.sector-cell--cta):hover {
+    .sector-cell__icon,
+    .sector-cell__name,
+    .sector-cell__count,
+    .sector-cell__plus {
+      color: var(--white);
+    }
+
+    .sector-cell__desc {
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .sector-cell__icon {
+      transform: translateY(-2px);
+    }
+
+    .sector-cell__plus {
+      transform: rotate(90deg);
+    }
+  }
+
+  .ed-job-row:hover {
+    background: var(--blue-100);
+
+    &::before {
+      transform: scaleY(1);
+    }
+
+    .ed-job-row__title {
+      color: var(--blue-800);
+      transform: translateX(3px);
+    }
+
+    .ed-round-arrow {
+      background: var(--blue-500);
+      border-color: var(--blue-500);
+      color: var(--white);
+      transform: translateX(4px);
+    }
+  }
+
+  .job-card:hover .ed-round-arrow,
+  .company-card:hover .ed-round-arrow {
+    transform: translateX(4px);
+  }
+
+  .kpi-mini-card--clickable:hover,
+  .matrix-table__cell--clickable:hover,
+  .donut-widget__legend-item:hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* 6. Sliding Active Pill for Sector Filter Chips (/search) */
+.ed-chip-bar--sliding {
+  position: relative;
+
+  .ed-chip {
+    position: relative;
+    z-index: 1;
+  }
+
+  .ed-chip.is-active {
+    background: transparent;
+    border-color: transparent;
+    color: var(--blue-800);
+  }
+}
+
+.ed-chip-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  pointer-events: none;
+  transition:
+    transform 260ms var(--ease-in-out),
+    width 260ms var(--ease-in-out),
+    height 260ms var(--ease-in-out),
+    opacity 180ms ease;
+}
+
+/* 7. Reading Progress Bar (/jobs/:id) */
+.ed-reading-progress {
+  position: fixed;
+  top: 70px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 95;
+  pointer-events: none;
+  background: rgba(36, 68, 242, 0.1);
+
+  &__bar {
+    width: 100%;
+    height: 100%;
+    background: var(--blue-500);
+    transform: scaleX(0);
+    transform-origin: left;
+    will-change: transform;
+  }
+}
+
+/* 8. Dark Metrics Hairline Rule Draw */
+.ed-metrics-grid--drawn {
+  position: relative;
+  border-top: none;
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.26);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 600ms var(--ease-in-out);
+  }
+
+  &[data-visible="true"]::before {
+    transform: scaleX(1);
+  }
+}
+
+/* 9. Admin Active Rail Indicator (GPU scaleY) */
+.admin-rail__item.is-active::before {
+  transform-origin: center;
+  animation: ed-rail-pill 200ms var(--ease-out) both;
+}
+
+@keyframes ed-rail-pill {
+  from {
+    opacity: 0;
+    transform: scaleY(0.35);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+/* 10. Hero Choreographed Entrance (Home — one wave, shrinking delays) */
+.ed-hero-anim-eyebrow {
+  animation: ed-fade-only 380ms var(--ease-out) both;
+}
+
+.ed-hero-anim-title {
+  animation: ed-rise-lead 520ms var(--ease-out) both;
+}
+
+.ed-hero-anim-side {
+  animation: ed-rise-support 460ms var(--ease-out) 70ms both;
+}
+
+.ed-hero-anim-search {
+  animation: ed-rise-subtle 440ms var(--ease-out) 130ms both;
+}
+
+.ed-hero-anim-meta {
+  animation: ed-rise-subtle 420ms var(--ease-out) 100ms both;
+}
+
+@keyframes ed-fade-only {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ed-rise-lead {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ed-rise-support {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ed-rise-subtle {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 11. Once-Only Scroll Reveal (Marketing sections on Home only) */
+.ed-reveal {
+  opacity: 0;
+
+  &[data-visible="true"] {
+    animation: ed-reveal-section 420ms var(--ease-out) both;
+  }
+}
+
+.ed-reveal-item {
+  opacity: 0;
+}
+
+[data-visible="true"] .ed-reveal-item {
+  animation: ed-reveal-card 360ms var(--ease-out) var(--stagger-delay, 0ms) both;
+}
+
+@keyframes ed-reveal-section {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ed-reveal-card {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 12. Subtle Route / View Swap Entrance (under 300ms budget) */
+.ed-route-enter {
+  animation: ed-view-swap 220ms var(--ease-out) both;
+}
+
+@keyframes ed-view-swap {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 13. Rare Success Confirmation Entrance (@starting-style, never scale(0)) */
+.ed-success-enter {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  transition:
+    opacity 260ms var(--ease-out),
+    transform 260ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+}
+
+/* 14. Ant Design Overlay Timing Alignment */
+.ant-drawer .ant-drawer-content-wrapper {
+  transition: transform 360ms var(--ease-drawer) !important;
+}
+
+.ant-modal-root .ant-modal-mask {
+  transition: opacity 220ms var(--ease-out);
+}
+
+/* 15. Reduced Motion: gentler opacity-only transitions, zero spatial displacement */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .ant-btn:not(:disabled):active,
+  .ed-hero__pill-white:active,
+  .ed-hero__pill-outline:active,
+  .ed-chip:active,
+  .quick-tags__btn:active,
+  .admin-topbar__icon-btn:active,
+  .admin-topbar__user-trigger:active,
+  .admin-rail__collapse-btn:active,
+  .admin-rail__footer-btn:active,
+  .kpi-mini-card--clickable:active,
+  .matrix-table__cell--clickable:active,
+  .donut-widget__legend-item:active {
+    transform: none;
+  }
+
+  .ed-fold-reveal {
+    animation: ed-fade-only 260ms ease both;
+  }
+
+  .ed-fold-plane {
+    transition: none;
+    transform: none !important;
+  }
+
+  .ed-marquee {
+    -webkit-mask-image: none;
+    mask-image: none;
+    overflow-x: auto;
+
+    &__track {
+      animation: none;
+    }
+
+    &__clone {
+      display: none;
+    }
+  }
+
+  .sector-cell:not(.sector-cell--cta)::before {
+    transition: opacity 180ms ease;
+    transform: scaleY(1);
+    opacity: 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .sector-cell:not(.sector-cell--cta):hover::before {
+      opacity: 1;
+    }
+
+    .sector-cell:not(.sector-cell--cta):hover .sector-cell__icon,
+    .sector-cell:not(.sector-cell--cta):hover .sector-cell__plus,
+    .ed-job-row:hover .ed-job-row__title,
+    .ed-job-row:hover .ed-round-arrow {
+      transform: none;
+    }
+  }
+
+  .ed-metrics-grid--drawn::before {
+    transform: scaleX(1);
+    transition: none;
+  }
+
+  .ed-chip-indicator {
+    transition: opacity 150ms ease;
+  }
+
+  .ed-hero-anim-eyebrow,
+  .ed-hero-anim-title,
+  .ed-hero-anim-side,
+  .ed-hero-anim-search,
+  .ed-hero-anim-meta,
+  .ed-route-enter,
+  .admin-rail__item.is-active::before {
+    animation: ed-fade-only 200ms ease both;
+    animation-delay: 0ms;
+  }
+
+  .ed-reveal[data-visible="true"],
+  [data-visible="true"] .ed-reveal-item {
+    animation: ed-fade-only 200ms ease both;
+    animation-delay: 0ms;
+  }
+
+  .ed-success-enter {
+    transform: none;
+    transition: opacity 200ms ease;
+
+    @starting-style {
+      opacity: 0;
+      transform: none;
+    }
+  }
+}

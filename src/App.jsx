@@ -1,4 +1,4 @@
-import RouterObject from "./routes"
+import RouterObject from "@/routes";
 
 
 function App() {
