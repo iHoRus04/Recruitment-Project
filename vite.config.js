@@ -13,33 +13,9 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks(id) {
-          if (!id.includes("node_modules")) return;
-          if (
-            id.includes("@ant-design/icons") ||
-            id.includes("@ant-design/icons-svg")
-          ) {
-            return "vendor-antd-icons";
-          }
-          if (
-            id.includes("node_modules/react/") ||
-            id.includes("node_modules/react-dom/") ||
-            id.includes("node_modules/react-router") ||
-            id.includes("node_modules/scheduler/")
-          ) {
-            return "vendor-react";
-          }
-          if (
-            id.includes("node_modules/@reduxjs/") ||
-            id.includes("node_modules/react-redux/") ||
-            id.includes("node_modules/redux") ||
-            id.includes("node_modules/immer/")
-          ) {
-            return "vendor-state";
-          }
-          if (id.includes("node_modules/dayjs")) {
-            return "vendor-dayjs";
-          }
+        manualChunks: {
+          "vendor-react": ["react", "react-dom", "react-router-dom"],
+          "vendor-state": ["@reduxjs/toolkit", "react-redux"],
         },
       },
     },
